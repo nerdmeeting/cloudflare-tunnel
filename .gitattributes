@@ -1,0 +1,32 @@
+/.circleci export-ignore
+/.editorconfig export-ignore
+/.gitattributes export-ignore
+/.github export-ignore
+
+# Force Unix newlines.
+
+*.*    text eol=lf
+*.css  text eol=lf
+*.html text eol=lf
+*.js   text eol=lf
+*.json text eol=lf
+*.less text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.sh   text eol=lf
+*.csv  text eol=lf
+
+*.eot binary
+*.gif binary
+*.jpg binary
+*.jpeg binary
+*.mmdb binary
+*.png binary
+*.pdf binary
+*.ttf binary
+*.otf binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+

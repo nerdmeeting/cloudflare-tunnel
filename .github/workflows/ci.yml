@@ -1,0 +1,17 @@
+---
+name: Lint
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install linters
+        run: python3 -m pip install --user ansible-lint yamllint
+      - name: Run yamllint
+        run: yamllint .
+      - name: Run ansible-lint
+        run: ansible-lint

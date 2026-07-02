@@ -1,0 +1,21 @@
+---
+galaxy_info:
+  role_name: cloudflare-tunnel
+  namespace: nerdmeeting
+  author: Nerd Meeting Developers
+  description: "Ansible role that installs and configures cloudflared to run a named Cloudflare Tunnel, exposing internal services to the public through Cloudflare's edge without opening inbound firewall ports."
+  company: NerdMeeting
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+    - name: Debian
+      versions:
+        - bookworm
+  galaxy_tags:
+    - ansible
+    - role
+dependencies: []
