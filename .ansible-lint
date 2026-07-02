@@ -1,0 +1,9 @@
+---
+# nerdmeeting.cloudflare-tunnel is a standalone (legacy) Galaxy role whose
+# published name is the repository name, which contains a hyphen
+# (galaxy.ansible.com/ui/standalone/roles/nerdmeeting/cloudflare-tunnel/).
+# Galaxy's galaxy_info.role_name forbids hyphens, so the role-name rule — which
+# assumes a collection-style role_name — is skipped; the hyphenated name is
+# intentional and matches the published slug.
+skip_list:
+  - role-name

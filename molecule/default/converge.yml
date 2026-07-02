@@ -1,0 +1,20 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  gather_facts: true
+
+  vars:
+    cloudflare_tunnel_uuid: "00000000-0000-0000-0000-000000000000"
+    # No live tunnel in CI: enable the unit but keep it stopped so the test does
+    # not depend on cloudflared reaching Cloudflare's edge.
+    cloudflare_tunnel_service_state: stopped
+    cloudflare_tunnel_secret:
+      AccountTag: test
+      TunnelID: "00000000-0000-0000-0000-000000000000"
+      TunnelSecret: dGVzdA==
+
+  roles:
+    # Absolute path to the role under test (the repo root), robust across
+    # ansible-core relative-role-path resolution.
+    - role: "{{ lookup('ansible.builtin.env', 'MOLECULE_PROJECT_DIRECTORY') }}"

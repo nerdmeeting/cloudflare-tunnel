@@ -1,0 +1,10 @@
+# Ansible managed by the nerdmeeting.cloudflare-tunnel role. Manual edits are
+# overwritten. cloudflared evaluates ingress rules top-to-bottom; the final rule
+# must be a catch-all (no hostname/path).
+tunnel: {{ cloudflare_tunnel_uuid }}
+credentials-file: {{ cloudflare_tunnel_config_dir }}/{{ cloudflare_tunnel_uuid }}.json
+
+ingress:
+{% for rule in cloudflare_tunnel_ingress %}
+  - {{ rule | to_nice_yaml(indent=2) | indent(4) | trim }}
+{% endfor %}

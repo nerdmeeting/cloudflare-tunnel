@@ -1,0 +1,39 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Gather installed package facts
+      ansible.builtin.package_facts:
+
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Read the rendered cloudflared config
+      ansible.builtin.slurp:
+        src: /etc/cloudflared/config.yml
+      register: cloudflared_config
+
+    - name: Stat the tunnel credentials file
+      ansible.builtin.stat:
+        path: /etc/cloudflared/00000000-0000-0000-0000-000000000000.json
+      register: cloudflared_creds
+
+    - name: Assert the role produced the expected state
+      vars:
+        config_text: "{{ cloudflared_config.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          - "'cloudflared' in ansible_facts.packages"
+          - "'/.well-known/acme-challenge/' in config_text"
+          - "'http://localhost:80' in config_text"
+          - "'https://localhost:443' in config_text"
+          - cloudflared_creds.stat.exists
+          - cloudflared_creds.stat.mode == '0600'
+          - "'cloudflared.service' in ansible_facts.services"
+          - ansible_facts.services['cloudflared.service'].status == 'enabled'
+        success_msg: >-
+          cloudflared installed, config templated with the acme-challenge ingress
+          and HTTPS catch-all, credentials secured (0600), and the service enabled.
+        fail_msg: Role verification failed.
