@@ -33,3 +33,20 @@
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode
 
+
+# Ansible
+*.retry
+*.pyc
+__pycache__/
+
+# Molecule
+.molecule/
+
+# Ansible Galaxy download cache
+.ansible/
+
+# Local vault / credentials (never commit)
+*.vault
+vault.yml
+credentials.json
+
