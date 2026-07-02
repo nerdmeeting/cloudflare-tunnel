@@ -1,0 +1,21 @@
+---
+extends: default
+
+rules:
+  line-length:
+    max: 160
+  # Settings below match what ansible-lint expects from a project .yamllint, so
+  # the two linters agree.
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: false
+  braces:
+    max-spaces-inside: 1
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
+  # Allow only real booleans, and don't flag mapping keys such as GitHub
+  # Actions' `on:` (which YAML would otherwise read as a boolean).
+  truthy:
+    allowed-values: ["true", "false"]
+    check-keys: false

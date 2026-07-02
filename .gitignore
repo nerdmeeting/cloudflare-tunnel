@@ -1,52 +1,33 @@
-
-# Created by https://www.toptal.com/developers/gitignore/api/intellij+all
-# Edit at https://www.toptal.com/developers/gitignore?templates=intellij+all
-
-### Intellij+all Patch ###
-# Ignores the whole .idea folder and all .iml files
-# See https://github.com/joeblau/gitignore.io/issues/186 and https://github.com/joeblau/gitignore.io/issues/360
-
-.idea/
-*.iml
-
-# Created by https://www.toptal.com/developers/gitignore/api/visualstudiocode
-# Edit at https://www.toptal.com/developers/gitignore?templates=visualstudiocode
-
-### VisualStudioCode ###
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-!.vscode/*.code-snippets
-
-# Local History for Visual Studio Code
-.history/
-
-# Built Visual Studio Code Extensions
-*.vsix
-
-### VisualStudioCode Patch ###
-# Ignore all local history of files
-.history
-.ionide
-
-# End of https://www.toptal.com/developers/gitignore/api/visualstudiocode
-
-
 # Ansible
 *.retry
-*.pyc
-__pycache__/
-
-# Molecule
-.molecule/
-
-# Ansible Galaxy download cache
 .ansible/
+.molecule/
+molecule/**/.molecule/
+*.tar.gz
 
-# Local vault / credentials (never commit)
+# Python (Ansible / Molecule tooling)
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Secrets / credentials — never commit (see CLAUDE.md → Env vars / secrets)
 *.vault
-vault.yml
-credentials.json
+vault-password*
+tunnel-credentials*.json
+*.pem
 
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Claude Code — local, per-developer config (kept out of this public repo)
+CLAUDE.local.md
+.claude/settings.json
+.claude/settings.local.json
