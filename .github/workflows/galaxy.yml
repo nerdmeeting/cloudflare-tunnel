@@ -1,0 +1,18 @@
+---
+name: Publish role to Ansible Galaxy
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Ansible
+        run: python3 -m pip install --user ansible-core
+      - name: Import role to Ansible Galaxy
+        run: >-
+          ansible-galaxy role import
+          --api-key "${{ secrets.GALAXY_API_KEY }}"
+          --branch main
+          nerdmeeting cloudflare-tunnel
