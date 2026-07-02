@@ -1,18 +1,39 @@
 ---
 name: Publish role to Ansible Galaxy
+
+# A bare semver tag push (for example 1.0.0) imports the role into
+# galaxy.ansible.com. Galaxy derives the published version from the tag and
+# strips any leading "v", so the published version is 1.0.0.
 on:
   push:
     tags:
       - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
 jobs:
-  release:
+  galaxy-import:
+    name: Import role into Ansible Galaxy
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Install Ansible
-        run: python3 -m pip install --user ansible-core
-      - name: Import role to Ansible Galaxy
+        run: pip install ansible
+
+      # Positionals are <github_user> <github_repo>; the CLI defaults to
+      # https://galaxy.ansible.com, so --server is not needed.
+      - name: Import role into Ansible Galaxy
+        env:
+          GALAXY_API_KEY: ${{ secrets.GALAXY_API_KEY }}
         run: >-
           ansible-galaxy role import
-          --api-key "${{ secrets.GALAXY_API_KEY }}"
+          --token "$GALAXY_API_KEY"
           --branch main
           nerdmeeting cloudflare-tunnel
