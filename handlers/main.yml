@@ -1,3 +1,9 @@
-#SPDX-License-Identifier: MIT-0
 ---
-# handlers file for cloudflare-tunnel
+# Only restart when the service is meant to be running. This keeps a config
+# change from forcing a start on hosts (and CI) that intentionally keep the
+# service stopped (e.g. no live tunnel credentials).
+- name: Restart cloudflared
+  ansible.builtin.systemd_service:
+    name: "{{ cloudflare_tunnel_service_name }}"
+    state: restarted
+  when: cloudflare_tunnel_service_state == 'started'

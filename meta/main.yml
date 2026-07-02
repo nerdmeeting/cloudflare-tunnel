@@ -1,21 +1,32 @@
 ---
 galaxy_info:
-  role_name: cloudflare-tunnel
-  namespace: nerdmeeting
-  author: Nerd Meeting Developers
-  description: "Ansible role that installs and configures cloudflared to run a named Cloudflare Tunnel, exposing internal services to the public through Cloudflare's edge without opening inbound firewall ports."
-  company: NerdMeeting
+  # role_name is intentionally omitted: Galaxy derives the standalone role name
+  # from the GitHub repo (cloudflare-tunnel). galaxy_info.role_name may not
+  # contain hyphens, so setting it would change the published slug.
+  author: nerdmeeting
+  description: >-
+    Run cloudflared as a systemd service to route inbound web traffic through a
+    Cloudflare Tunnel, so a host can serve traffic without a static IP or inbound
+    port forwarding.
   license: MIT
-  min_ansible_version: "2.15"
+  min_ansible_version: "2.17"
   platforms:
     - name: Ubuntu
       versions:
+        - focal
         - jammy
         - noble
     - name: Debian
       versions:
+        - bullseye
         - bookworm
   galaxy_tags:
-    - ansible
-    - role
+    - cloudflare
+    - cloudflared
+    - tunnel
+    - zerotrust
+    - systemd
+    - letsencrypt
+    - networking
+
 dependencies: []

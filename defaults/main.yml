@@ -1,3 +1,43 @@
-#SPDX-License-Identifier: MIT-0
 ---
-# defaults file for cloudflare-tunnel
+# The Cloudflare Tunnel UUID (the tunnel's ID). Required.
+cloudflare_tunnel_uuid: ""
+
+# The tunnel credentials, as the JSON object cloudflared issues when the tunnel
+# is created (keys: AccountTag, TunnelID, TunnelSecret). REQUIRED and SECRET —
+# supply via Ansible Vault; never commit a real value. Example:
+#   cloudflare_tunnel_secret:
+#     AccountTag: "<account-tag>"
+#     TunnelID: "{{ cloudflare_tunnel_uuid }}"
+#     TunnelSecret: "<base64-tunnel-secret>"
+# cloudflare_tunnel_secret: {}
+
+# Directory holding config.yml and the <uuid>.json credentials file.
+cloudflare_tunnel_config_dir: /etc/cloudflared
+
+# systemd service name. The cloudflared package ships no unit, so the role
+# deploys one at cloudflare_tunnel_unit_path.
+cloudflare_tunnel_service_name: cloudflared
+cloudflare_tunnel_unit_path: "/etc/systemd/system/{{ cloudflare_tunnel_service_name }}.service"
+
+# Whether the service is enabled at boot, and its runtime state
+# (started | stopped | restarted | reloaded). Set state to "stopped" when there
+# is no live tunnel to connect (for example in CI).
+cloudflare_tunnel_service_enabled: true
+cloudflare_tunnel_service_state: started
+
+# APT package and repository wiring for cloudflared.
+cloudflare_tunnel_package: cloudflared
+cloudflare_tunnel_apt_key_url: https://pkg.cloudflare.com/cloudflare-main.gpg
+cloudflare_tunnel_apt_keyring: /usr/share/keyrings/cloudflare-main.gpg
+cloudflare_tunnel_apt_repo: "deb [signed-by={{ cloudflare_tunnel_apt_keyring }}] https://pkg.cloudflare.com/cloudflared any main"
+
+# Ingress rules rendered into config.yml, evaluated top-to-bottom. The FINAL rule
+# must be a catch-all (no hostname/path). The default routes Let's Encrypt
+# HTTP-01 challenges to the local HTTP server, then sends everything else to the
+# local HTTPS server.
+cloudflare_tunnel_ingress:
+  - path: /.well-known/acme-challenge/.*
+    service: http://localhost:80
+  - service: https://localhost:443
+    originRequest:
+      noTLSVerify: true

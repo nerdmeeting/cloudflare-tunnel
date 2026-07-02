@@ -1,3 +1,83 @@
-#SPDX-License-Identifier: MIT-0
 ---
-# tasks file for cloudflare-tunnel
+- name: Assert required tunnel variables are provided
+  ansible.builtin.assert:
+    that:
+      - cloudflare_tunnel_uuid | length > 0
+      - cloudflare_tunnel_secret | default({}) | length > 0
+    fail_msg: >-
+      cloudflare_tunnel_uuid and cloudflare_tunnel_secret are required.
+      Supply cloudflare_tunnel_secret via Ansible Vault; never commit it.
+    quiet: true
+
+# The cloudflared key at this URL is already a dearmored GPG keyring, so it is
+# written straight to a keyring file and referenced with signed-by. This avoids
+# the deprecated ansible.builtin.apt_key module.
+- name: Install the cloudflared APT signing key
+  ansible.builtin.get_url:
+    url: "{{ cloudflare_tunnel_apt_key_url }}"
+    dest: "{{ cloudflare_tunnel_apt_keyring }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Add the cloudflared APT repository
+  ansible.builtin.apt_repository:
+    repo: "{{ cloudflare_tunnel_apt_repo }}"
+    filename: cloudflared
+    state: present
+    update_cache: true
+
+- name: Install cloudflared
+  ansible.builtin.apt:
+    name: "{{ cloudflare_tunnel_package }}"
+    state: present
+
+- name: Create the cloudflared configuration directory
+  ansible.builtin.file:
+    path: "{{ cloudflare_tunnel_config_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy the tunnel credentials file
+  ansible.builtin.copy:
+    content: "{{ cloudflare_tunnel_secret | to_nice_json }}"
+    dest: "{{ cloudflare_tunnel_config_dir }}/{{ cloudflare_tunnel_uuid }}.json"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart cloudflared
+
+- name: Deploy the cloudflared configuration
+  ansible.builtin.template:
+    src: config.yml.j2
+    dest: "{{ cloudflare_tunnel_config_dir }}/config.yml"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart cloudflared
+
+- name: Deploy the cloudflared systemd unit
+  ansible.builtin.template:
+    src: cloudflared.service.j2
+    dest: "{{ cloudflare_tunnel_unit_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  register: cloudflare_tunnel_unit
+  notify: Restart cloudflared
+
+# Reload immediately (not via a handler) so the new unit is known to systemd
+# before the enable task below; a handler would defer this to end of play.
+- name: Reload systemd when the unit changed  # noqa: no-handler
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: cloudflare_tunnel_unit is changed
+
+- name: Enable and manage the cloudflared service
+  ansible.builtin.systemd_service:
+    name: "{{ cloudflare_tunnel_service_name }}"
+    enabled: "{{ cloudflare_tunnel_service_enabled }}"
+    state: "{{ cloudflare_tunnel_service_state }}"

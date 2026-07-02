@@ -1,0 +1,16 @@
+# Ansible managed by the nerdmeeting.cloudflare-tunnel role. Manual edits are overwritten.
+# The cloudflared package ships only the binary, so the role provides this unit
+# (equivalent to what `cloudflared service install` would generate).
+[Unit]
+Description=Cloudflare Tunnel (cloudflared)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/cloudflared --no-autoupdate --config {{ cloudflare_tunnel_config_dir }}/config.yml tunnel run
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

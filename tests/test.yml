@@ -1,6 +1,18 @@
-#SPDX-License-Identifier: MIT-0
 ---
-- hosts: localhost
-  remote_user: root
+- name: Test nerdmeeting.cloudflare-tunnel role locally
+  hosts: localhost
+  connection: local
+  become: true
+  gather_facts: false
+
+  vars:
+    cloudflare_tunnel_uuid: "00000000-0000-0000-0000-000000000000"
+    # Keep the service stopped for a credential-free local/syntax test.
+    cloudflare_tunnel_service_state: stopped
+    cloudflare_tunnel_secret:
+      AccountTag: test
+      TunnelID: "00000000-0000-0000-0000-000000000000"
+      TunnelSecret: dGVzdA==
+
   roles:
-    - cloudflare-tunnel
+    - cloudflare-tunnel  # resolves to nerdmeeting.cloudflare-tunnel when installed from Galaxy
