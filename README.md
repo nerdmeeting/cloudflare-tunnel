@@ -1,28 +1,134 @@
-# cloudflare-tunnel
+# Ansible Role: Cloudflare Tunnel
 
-Ansible role that installs and configures cloudflared to run a named Cloudflare Tunnel, exposing internal services to the public through Cloudflare's edge without opening inbound firewall ports.
+[![CI](https://github.com/nerdmeeting/cloudflare-tunnel/actions/workflows/ci.yml/badge.svg)](https://github.com/nerdmeeting/cloudflare-tunnel/actions/workflows/ci.yml)
+[![Ansible Galaxy](https://img.shields.io/badge/Ansible%20Galaxy-nerdmeeting.cloudflare--tunnel-blue?logo=ansible)](https://galaxy.ansible.com/ui/standalone/roles/nerdmeeting/cloudflare-tunnel/)
+
+Install and configure [`cloudflared`](https://github.com/cloudflare/cloudflared) to run a
+named [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
+as a systemd service. The role installs the `cloudflared` apt package, deploys the tunnel
+credentials and a templated `config.yml`, and enables the service — so a host can serve
+inbound web traffic through Cloudflare's edge **without a static IP or inbound port
+forwarding**.
+
+The default ingress routes Let's Encrypt **HTTP-01** challenges
+(`/.well-known/acme-challenge/`) to the local HTTP server on port 80, then sends all other
+traffic to the local HTTPS server on port 443 — so certificate issuance keeps working
+through the tunnel.
 
 ## Requirements
 
-Ansible 2.15 or newer. No external role dependencies.
+- Ansible (ansible-core) **2.16+** on the controller.
+- A target host running a supported Debian-family OS:
+  - Ubuntu: focal, jammy, noble
+  - Debian: bullseye, bookworm
+- A Cloudflare Tunnel already created (you provide its UUID and credentials JSON).
 
 ## Role Variables
 
-See `defaults/main.yml` for all tunables and their defaults.
+All variables are defined in [`defaults/main.yml`](defaults/main.yml).
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `cloudflare_tunnel_uuid` | `""` | **Required.** The Cloudflare Tunnel UUID (the tunnel's ID). |
+| `cloudflare_tunnel_secret` | _unset_ | **Required, secret.** The tunnel credentials JSON object (`AccountTag`, `TunnelID`, `TunnelSecret`). Supply via **Ansible Vault**; never commit it. Written to `<config_dir>/<uuid>.json` with mode `0600` (`no_log`). |
+| `cloudflare_tunnel_config_dir` | `/etc/cloudflared` | Directory holding `config.yml` and the `<uuid>.json` credentials file. |
+| `cloudflare_tunnel_service_name` | `cloudflared` | Name of the systemd service the role manages. |
+| `cloudflare_tunnel_unit_path` | `/etc/systemd/system/<service_name>.service` | Where the role writes its systemd unit. The cloudflared package ships no unit, so the role provides one (equivalent to `cloudflared service install`). |
+| `cloudflare_tunnel_service_enabled` | `true` | Whether the service is enabled at boot. |
+| `cloudflare_tunnel_service_state` | `started` | Runtime state (`started`, `stopped`, `restarted`, `reloaded`). Set to `stopped` when there is no live tunnel to connect (for example in CI). The restart handler only fires when this is `started`. |
+| `cloudflare_tunnel_package` | `cloudflared` | APT package name. |
+| `cloudflare_tunnel_apt_key_url` | `https://pkg.cloudflare.com/cloudflare-main.gpg` | URL of the cloudflared APT signing key (a dearmored keyring). |
+| `cloudflare_tunnel_apt_keyring` | `/usr/share/keyrings/cloudflare-main.gpg` | Where the signing key is written and referenced via `signed-by`. |
+| `cloudflare_tunnel_apt_repo` | `deb [signed-by=…] https://pkg.cloudflare.com/cloudflared any main` | The APT repository line. |
+| `cloudflare_tunnel_ingress` | acme-challenge rule → `http://localhost:80`, then catch-all → `https://localhost:443` (`noTLSVerify: true`) | Ingress rules rendered into `config.yml`, evaluated top-to-bottom. **The final rule must be a catch-all** (no `hostname`/`path`). |
+
+### Customizing ingress
+
+Override `cloudflare_tunnel_ingress` to route your own hostnames. Keep a catch-all as the
+last entry, and keep the acme-challenge rule first if you terminate Let's Encrypt on the
+origin:
+
+```yaml
+cloudflare_tunnel_ingress:
+  - path: /.well-known/acme-challenge/.*
+    service: http://localhost:80
+  - hostname: app.example.com
+    service: http://localhost:3000
+  - service: http_status:404   # catch-all (required, must be last)
+```
 
 ## Example Playbook
 
+Install the role:
+
+```bash
+ansible-galaxy role install nerdmeeting.cloudflare-tunnel
+```
+
+or via `requirements.yml`:
+
 ```yaml
-- hosts: all
+roles:
+  - name: nerdmeeting.cloudflare-tunnel
+```
+
+Use it (UUID and secret supplied from Ansible Vault):
+
+```yaml
+- hosts: web
   become: true
   roles:
     - role: nerdmeeting.cloudflare-tunnel
+      vars:
+        cloudflare_tunnel_uuid: "{{ vault_cloudflare_tunnel_uuid }}"
+        cloudflare_tunnel_secret: "{{ vault_cloudflare_tunnel_secret }}"
 ```
+
+## Testing
+
+### Quick syntax check (no containers)
+
+```bash
+ansible-playbook -i tests/inventory tests/test.yml --syntax-check
+```
+
+### Molecule (Docker) end-to-end test
+
+Spins up an Ubuntu container, applies the role with dummy credentials, checks idempotence,
+and verifies the package, templated config (including the acme-challenge rule), secured
+credentials, and enabled service.
+
+```bash
+python -m pip install --upgrade pip
+pip install "ansible>=2.16,<12.0" molecule molecule-plugins[docker] ansible-lint yamllint
+molecule test
+```
+
+> Requires a running Docker daemon (Docker Desktop on macOS/Windows).
+
+### Lint
+
+```bash
+yamllint .
+ansible-lint
+```
+
+## Publishing
+
+CI runs lint, syntax, and Molecule on every push and pull request
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)). Pushing a bare semver tag
+(`X.Y.Z`, e.g. `1.0.0`) triggers
+[`.github/workflows/galaxy.yml`](.github/workflows/galaxy.yml), which runs
+`ansible-galaxy role import` to publish the new version to
+[Ansible Galaxy](https://galaxy.ansible.com/ui/standalone/roles/nerdmeeting/cloudflare-tunnel/)
+(the published version is the tag; Galaxy strips a leading `v` if present). The workflow reads a
+`GALAXY_API_KEY` repository secret (an API token from
+<https://galaxy.ansible.com/ui/token/>).
 
 ## License
 
 MIT
 
-## Author
+## Author Information
 
-Nerd Meeting Developers
+Role created by [Nerd Nathan](https://nerdmeeting.com) (`nerdmeeting`).
