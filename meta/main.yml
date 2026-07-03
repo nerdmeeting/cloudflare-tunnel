@@ -3,7 +3,8 @@ galaxy_info:
   # role_name is intentionally omitted: Galaxy derives the standalone role name
   # from the GitHub repo (cloudflare-tunnel). galaxy_info.role_name may not
   # contain hyphens, so setting it would change the published slug.
-  author: nerdmeeting
+  author: Nerd Nathan
+  company: NerdMeeting
   description: >-
     Run cloudflared as a systemd service to route inbound web traffic through a
     Cloudflare Tunnel, so a host can serve traffic without a static IP or inbound
