@@ -35,7 +35,7 @@ All variables are defined in [`defaults/main.yml`](defaults/main.yml).
 | `cloudflare_tunnel_service_name` | `cloudflared` | Name of the systemd service the role manages. |
 | `cloudflare_tunnel_unit_path` | `/etc/systemd/system/<service_name>.service` | Where the role writes its systemd unit. The cloudflared package ships no unit, so the role provides one (equivalent to `cloudflared service install`). |
 | `cloudflare_tunnel_service_enabled` | `true` | Whether the service is enabled at boot. |
-| `cloudflare_tunnel_service_state` | `started` | Runtime state (`started`, `stopped`, `restarted`, `reloaded`). Set to `stopped` when there is no live tunnel to connect (for example in CI). The restart handler only fires when this is `started`. |
+| `cloudflare_tunnel_service_state` | `started` | Runtime state (`started`, `stopped`, `restarted`; `restarted` restarts the service on every run, so it is not idempotent). Set to `stopped` when there is no live tunnel to connect (for example in CI). The restart handler only fires when this is `started`. |
 | `cloudflare_tunnel_package` | `cloudflared` | APT package name. |
 | `cloudflare_tunnel_apt_key_url` | `https://pkg.cloudflare.com/cloudflare-main.gpg` | URL of the cloudflared APT signing key (a dearmored keyring). |
 | `cloudflare_tunnel_apt_keyring` | `/usr/share/keyrings/cloudflare-main.gpg` | Where the signing key is written and referenced via `signed-by`. |
@@ -100,7 +100,7 @@ credentials, and enabled service.
 
 ```bash
 python -m pip install --upgrade pip
-pip install "ansible>=2.16,<12.0" molecule molecule-plugins[docker] ansible-lint yamllint
+pip install "ansible-core>=2.16" molecule molecule-plugins[docker] ansible-lint yamllint
 molecule test
 ```
 
@@ -131,4 +131,4 @@ MIT
 
 ## Author Information
 
-Role created by [Nerd Nathan](https://nerdmeeting.com) (`nerdmeeting`).
+Role created by [Nerd Nathan](https://github.com/nerdmeeting) (`nerdmeeting`).

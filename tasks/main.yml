@@ -3,9 +3,12 @@
   ansible.builtin.assert:
     that:
       - cloudflare_tunnel_uuid | length > 0
+      - cloudflare_tunnel_secret | default({}) is mapping
       - cloudflare_tunnel_secret | default({}) | length > 0
     fail_msg: >-
       cloudflare_tunnel_uuid and cloudflare_tunnel_secret are required.
+      cloudflare_tunnel_secret must be a mapping with AccountTag, TunnelID,
+      and TunnelSecret keys — not a pre-serialized JSON string.
       Supply cloudflare_tunnel_secret via Ansible Vault; never commit it.
     quiet: true
 
