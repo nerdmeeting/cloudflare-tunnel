@@ -131,4 +131,4 @@ MIT
 
 ## Author Information
 
-Role created by [Nerd Nathan](https://nerdmeeting.com) (`nerdmeeting`).
+Role created by [Nerd Nathan](https://github.com/nerdmeeting) (`nerdmeeting`).
