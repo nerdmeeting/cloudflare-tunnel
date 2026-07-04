@@ -100,7 +100,7 @@ credentials, and enabled service.
 
 ```bash
 python -m pip install --upgrade pip
-pip install "ansible>=2.16,<12.0" molecule molecule-plugins[docker] ansible-lint yamllint
+pip install "ansible-core>=2.16" molecule molecule-plugins[docker] ansible-lint yamllint
 molecule test
 ```
 
