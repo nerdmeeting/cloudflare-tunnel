@@ -9,8 +9,7 @@ free [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connec
 and your visitors automatically get HTTPS from Cloudflare's free edge certificates.
 Because the tunnel is outbound-only, hosting from home means no router port forwarding:
 your network stays closed to the internet, so there's no open doorway for attackers to
-reach your server — or pivot from it to the IoT devices and everything else on your home
-network. The only thing you pay for is your own server.
+reach your server or reach your IoT devices and everything else on your home network.
 
 Install and configure [`cloudflared`](https://github.com/cloudflare/cloudflared) to run a
 named [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
