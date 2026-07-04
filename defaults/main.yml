@@ -20,8 +20,9 @@ cloudflare_tunnel_service_name: cloudflared
 cloudflare_tunnel_unit_path: "/etc/systemd/system/{{ cloudflare_tunnel_service_name }}.service"
 
 # Whether the service is enabled at boot, and its runtime state
-# (started | stopped | restarted | reloaded). Set state to "stopped" when there
-# is no live tunnel to connect (for example in CI).
+# (started | stopped | restarted). Set state to "stopped" when there is no
+# live tunnel to connect (for example in CI). "restarted" restarts the
+# service on every run, so it is not idempotent.
 cloudflare_tunnel_service_enabled: true
 cloudflare_tunnel_service_state: started
 
