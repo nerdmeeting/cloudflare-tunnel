@@ -3,6 +3,15 @@
 [![CI](https://github.com/nerdmeeting/cloudflare-tunnel/actions/workflows/ci.yml/badge.svg)](https://github.com/nerdmeeting/cloudflare-tunnel/actions/workflows/ci.yml)
 [![Ansible Galaxy](https://img.shields.io/badge/Ansible%20Galaxy-nerdmeeting.cloudflare--tunnel-blue?logo=ansible)](https://galaxy.ansible.com/ui/standalone/roles/nerdmeeting/cloudflare-tunnel/)
 
+Host your websites through a **free Cloudflare account** — no static IP and no open inbound
+firewall ports required. This role connects your server to Cloudflare's global network over a
+free [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/),
+and your visitors automatically get HTTPS from Cloudflare's free edge certificates.
+Because the tunnel is outbound-only, hosting from home means no router port forwarding:
+your network stays closed to the internet, so there's no open doorway for attackers to
+reach your server — or pivot from it to the IoT devices and everything else on your home
+network. The only thing you pay for is your own server.
+
 Install and configure [`cloudflared`](https://github.com/cloudflare/cloudflared) to run a
 named [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
 as a systemd service. The role installs the `cloudflared` apt package, deploys the tunnel
