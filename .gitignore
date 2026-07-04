@@ -16,6 +16,8 @@ venv/
 *.vault
 vault-password*
 tunnel-credentials*.json
+# cloudflared-issued credentials files are named <tunnel-UUID>.json
+[0-9a-f]*-*-*-*-*.json
 *.pem
 
 # macOS
