@@ -13,10 +13,11 @@ a host can serve one or more origins over an outbound-only tunnel.
 
 Classic standalone Ansible role layout at the repo root:
 
-- `tasks/main.yml` — install the cloudflared apt key/repo + package, deploy credentials + `config.yml`, manage the systemd service.
+- `tasks/main.yml` — install the cloudflared apt key/repo + package, deploy credentials + `config.yml`, deploy the systemd unit, manage the `cloudflared` service.
 - `defaults/main.yml` — all user-facing tunables (UUID, secret, config dir, service name/state, apt wiring, `cloudflare_tunnel_ingress`).
 - `handlers/main.yml` — `Restart cloudflared` (guarded so it only fires when the service is meant to be running).
 - `templates/config.yml.j2` — renders `tunnel`, `credentials-file`, and the ingress block from `cloudflare_tunnel_ingress`.
+- `templates/cloudflared.service.j2` — the systemd unit that runs `cloudflared tunnel run` against the templated config (the cloudflared package ships only the binary, so the role provides the unit).
 - `meta/main.yml` — Galaxy metadata (author, platforms, tags, license).
 - `vars/main.yml` — internal constants (currently none required).
 - `tests/` — `test.yml` + `inventory` for a localhost syntax check.
@@ -38,11 +39,11 @@ metadata that makes it installable as `ansible-galaxy role install nerdmeeting.c
 
 The tunnel's identity is a **runtime secret** supplied to the role — never committed:
 
-- **Tunnel credentials JSON** — the `<UUID>.json` issued by `cloudflared tunnel create`,
-  containing the tunnel secret. Provided to the role as a variable / Ansible Vault value or a
-  path on the control node; written to the managed host with restrictive permissions.
-- **Tunnel token** — for token-based (remotely-managed) tunnels, the `cloudflared service
-  install <token>` token. Also a secret, passed in at run time.
+- **Tunnel credentials JSON** — the `<UUID>.json` content issued by `cloudflared tunnel create`,
+  containing the tunnel secret. Supplied to the role as the `cloudflare_tunnel_secret` variable —
+  a mapping with `AccountTag`, `TunnelID`, and `TunnelSecret` keys, typically Ansible
+  Vault-encrypted; written to the managed host with restrictive permissions. This is the role's
+  only credential path (token-based remotely-managed tunnels are out of scope).
 
 Never echo, commit, or write a real credential value. `.gitignore` already excludes local
 credential/vault artifacts.
