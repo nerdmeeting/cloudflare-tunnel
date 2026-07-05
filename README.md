@@ -282,6 +282,15 @@ Cloudflare edge certificate, then migrate the rest. Once every domain rides the
 tunnel, close the old inbound firewall ports / router forwards — the server no longer
 needs them.
 
+Verify from outside your own network. If you have ever pointed `/etc/hosts` at your
+server for these domains (a common Trellis habit), your browser and `curl` will hit
+the server directly and happily show a working site while proving nothing about the
+tunnel — comment those lines out first, or test from another device on cellular.
+`curl -sI https://example.com` should return the site with the zone's Cloudflare
+edge certificate. Before the cut-over, a proxied record aimed at an unreachable
+origin returns a Cloudflare error (522/523) — a fine baseline confirming the zone
+itself is live at the edge.
+
 Migrating an existing Trellis setup that already serves with Let's Encrypt? If you
 chose a different provider in step 4, make that switch and re-provision **before**
 cutting over the first domain, so every domain goes live on the tunnel already
