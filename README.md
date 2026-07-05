@@ -213,6 +213,47 @@ certificate's only job is that last loopback hop, so all three Trellis providers
 > Pulls): cloudflared cannot present the client certificate, so nginx would reject all
 > tunnel traffic.
 
+### 5. Smoke-test on the Lima development VM
+
+Use a dedicated dev tunnel in `group_vars/development`, then:
+
+```bash
+trellis vm start
+trellis provision --tags cloudflare-tunnel development
+```
+
+Verify with zero public exposure (no DNS records needed): the tunnel shows
+**connected** in the Cloudflare dashboard (Networks → Tunnels), `trellis vm shell`
+followed by `systemctl status cloudflared` shows the service active, and a second
+provision run reports `changed=0`. Full site browsing through the tunnel is a
+staging/production concern — dev's `.test` hostnames exist only in your local
+`/etc/hosts`.
+
+### 6. Go live
+
+```bash
+trellis provision --tags cloudflare-tunnel staging      # then production
+```
+
+With each environment's proxied CNAMEs in place, visit your site: it loads through
+Cloudflare's edge, and the certificate your browser shows is the zone's Cloudflare
+edge certificate.
+
+### Caveats
+
+- If you keep Let's Encrypt at the origin, renewals travel through the tunnel — leave
+  `cloudflare_tunnel_service_state: started` on any host with auto-renewing
+  certificates.
+- The role's default `noTLSVerify: true` inverts cloudflared's documented default
+  (`false`). On a loopback origin this trades certificate identity checks (which cannot
+  succeed against `localhost` anyway) for zero-config encryption; upgrade to
+  `originRequest.originServerName` (real certificate) or `originRequest.caPool`
+  (Origin CA or your own CA) for strict verification.
+- Do not point the catch-all at plain `http://localhost:80` when Trellis SSL is
+  enabled — Trellis 301-redirects all non-ACME HTTP to HTTPS, so requests would bounce.
+- Authenticated Origin Pulls are incompatible with the tunnel — see the warning in
+  step 4.
+
 ## Testing
 
 ### Quick syntax check (no containers)
