@@ -294,6 +294,15 @@ stops serving the ACME challenge path — but any attempt that still succeeds (f
 example if you kept the ACME ingress rule from step 3) re-publishes a Multisite's
 full domain list to Certificate Transparency logs.
 
+One more leftover to clear when switching **to `self-signed`**: any files under
+`/etc/nginx/ssl` whose names start with the site key (a previous `manual`-provider
+era typically left `<site-key>.key` there). Trellis guards certificate generation
+with `creates: "<site key>.*"`, so a single leftover match makes it silently skip
+generating the certificate — and nginx then fails its config test over a
+`<site-key>.cert` that was never written. Note that `/etc/nginx/ssl` is
+root-only (`0700`), so list it and clear it from a root shell (`sudo -i`), not with
+`sudo` one-liners whose globs expand as your login user.
+
 ### Caveats
 
 - If you keep Let's Encrypt at the origin, renewals travel through the tunnel — leave
