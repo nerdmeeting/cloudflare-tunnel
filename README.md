@@ -116,6 +116,16 @@ server.
    hours).
 4. Repeat for every domain you plan to serve.
 
+**Condensed on purpose:** Cloudflare's own
+[Add a site](https://developers.cloudflare.com/fundamentals/manage-domains/add-site/)
+onboarding walks you through each screen — the list above is just the shape of it.
+The one part that deserves your full attention: before switching nameservers,
+**verify the imported DNS records against your old zone** — Cloudflare's automatic
+scan is best-effort, and anything it missed (mail records like MX and SPF/DKIM TXT
+entries, or less-used subdomains) breaks silently the moment the nameservers flip.
+Your web A/CNAME records don't need to be *correct* yet — they get replaced at
+cut-over in step 7 — but mail and other services run on these records from day one.
+
 **Privacy note:** each zone gets its own unshared
 [Universal SSL](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/)
 edge certificate covering only that domain (apex + first-level subdomains) — visitors'
