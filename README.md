@@ -166,6 +166,17 @@ status **Proxied**) or from the CLI:
 cloudflared tunnel route dns my-site-production example.com
 ```
 
+In the dashboard the record looks like: **Type** `CNAME` · **Name** `@` (or the
+subdomain) · **Target** `<UUID>.cfargotunnel.com` · **Proxy status** Proxied.
+
+Nothing "turns on" until you create these records: building and running a tunnel
+changes no DNS by itself, so a connected-but-unrouted tunnel is harmless. Each domain
+starts riding the tunnel only when you point **its own record** at the tunnel's
+target — and the UUID in that target is the entire selection mechanism. Every
+tunnel's UUID is unique, so a record aimed at the production tunnel's UUID can only
+route to the production tunnel, and records pointing anywhere else (a proxied A
+record to your server, a CNAME to another hostname) never touch the tunnel at all.
+
 ### 3. Wire the role into Trellis
 
 Add the role to `trellis/galaxy.yml` and install it:
