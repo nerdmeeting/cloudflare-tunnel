@@ -97,6 +97,13 @@ Use it (UUID and secret supplied from Ansible Vault):
 From zero to a site served through the tunnel — each step links to the official docs it
 came from.
 
+These steps are written for the stack they were validated against: a
+[Roots Trellis](https://roots.io/trellis/) + Bedrock WordPress project (single site
+or Multisite) managed from a **macOS** control machine, with Trellis's Lima VM for
+development. Steps 1–2 (Cloudflare account, domains, tunnel) apply to any origin;
+steps 3–7 are the Trellis wiring, and translate readily to any Ansible-managed
+nginx server.
+
 ### 1. Create a free Cloudflare account and add your domain(s)
 
 1. [Sign up for Cloudflare](https://dash.cloudflare.com/sign-up) on the **Free** plan (no
