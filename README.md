@@ -207,7 +207,17 @@ cloudflare_tunnel_ingress:
   - service: https://localhost:443
     originRequest:
       noTLSVerify: true
+      originServerName: example.com   # a hostname nginx serves — see below
 ```
+
+`originServerName` matters more than it looks: cloudflared presents the ingress
+service hostname — `localhost` — as the TLS server name, and Trellis's nginx default
+server rejects handshakes for names it does not recognize (`ssl_reject_handshake`).
+Without this line every request dies before HTTP even starts, surfacing as
+Cloudflare 502 pages and `remote error: tls: unrecognized name` in
+`journalctl -u cloudflared`. Set it to any hostname nginx serves (one of your
+`site_hosts` canonicals); the per-request `Host` header still routes each domain to
+the right site.
 
 …and the secret in Vault (`ansible-vault edit group_vars/<env>/vault.yml`), copying the
 values from `~/.cloudflared/<UUID>.json`:
@@ -256,7 +266,9 @@ Verify with zero public exposure (no DNS records needed): the tunnel shows
 followed by `systemctl status cloudflared` shows the service active, and a second
 provision run reports `changed=0`. Full site browsing through the tunnel is a
 staging/production concern — dev's `.test` hostnames exist only in your local
-`/etc/hosts`.
+`/etc/hosts`. Note the smoke test's limit: it proves the tunnel *connects*, but no
+HTTP request traverses it until a real domain is routed in step 7 — which is why
+the `originServerName` line from step 3 matters before you can see it fail.
 
 ### 6. Provision production and verify the tunnel (no DNS changes yet)
 
