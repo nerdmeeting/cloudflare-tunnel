@@ -150,6 +150,12 @@ load-balance with each other, so reusing one tunnel across development, staging,
 production would silently split public traffic between machines. Create separate
 tunnels (for example `my-site-dev`, `my-site-staging`, `my-site-production`).
 
+**Naming:** name tunnels after your **project and environment**, not after domains —
+the tunnel belongs to the server it runs on, and a single tunnel serves every domain
+hosted there. The name is an account-private label (only the tunnel's UUID appears in
+public DNS). The dev tunnel is the first one you actually need: the smoke test in
+step 5 comes before go-live in step 6.
+
 Route DNS for each site host through its environment's tunnel with a **proxied CNAME**
 to `<UUID>.cfargotunnel.com` — in the dashboard (zone → **DNS** → Add record, proxy
 status **Proxied**) or from the CLI:
