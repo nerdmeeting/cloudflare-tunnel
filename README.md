@@ -287,9 +287,12 @@ chose a different provider in step 4, make that switch and re-provision **before
 cutting over the first domain, so every domain goes live on the tunnel already
 running its final origin configuration. And remove
 `/etc/cron.d/letsencrypt-certificate-renewal` from the server as part of the switch:
-Trellis's letsencrypt role stops running once no site uses the provider, but the
-renewal cron it installed survives — and keeps renewing (for a Multisite, keeps
-re-publishing the full domain list to Certificate Transparency logs).
+Trellis's letsencrypt role stops running once no site uses the provider, but Ansible
+never removes what it merely stops managing, so the renewal cron survives and keeps
+*attempting* renewal three times a month. The attempts normally just fail once nginx
+stops serving the ACME challenge path — but any attempt that still succeeds (for
+example if you kept the ACME ingress rule from step 3) re-publishes a Multisite's
+full domain list to Certificate Transparency logs.
 
 ### Caveats
 
