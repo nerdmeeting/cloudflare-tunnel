@@ -94,13 +94,16 @@ Use it (UUID and secret supplied from Ansible Vault):
 
 ## End-to-end setup: host your sites through the free tunnel
 
-### [Roots Trellis](https://roots.io/trellis/) + Bedrock WordPress project (single site or Multisite)
+### [Roots Trellis](https://roots.io/trellis/) project
 
 From zero to a site served through the tunnel — each step links to the official docs it
-came from. The steps were validated against a real project, managed from
-a **macOS** control machine with Trellis's Lima VM for development. Steps 1–2
-(Cloudflare account, domains, tunnel) apply to any origin; steps 3–7 are the Trellis
-wiring, and translate readily to any Ansible-managed nginx server.
+came from. The only requirement is Trellis, which provisions the server the role runs
+on — Bedrock WordPress (single site or Multisite) and anything else that server hosts
+ride the same tunnel. The steps were validated against a real project (a
+WordPress Multisite), managed from a **macOS** control machine with Trellis's Lima VM
+for development. Steps 1–2 (Cloudflare account, domains, tunnel) apply to any origin;
+steps 3–7 are the Trellis wiring, and translate readily to any Ansible-managed nginx
+server.
 
 ### 1. Create a free Cloudflare account and add your domain(s)
 
