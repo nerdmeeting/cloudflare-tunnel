@@ -149,6 +149,70 @@ status **Proxied**) or from the CLI:
 cloudflared tunnel route dns my-site-production example.com
 ```
 
+### 3. Wire the role into Trellis
+
+Add the role to `trellis/galaxy.yml` and install it:
+
+```yaml
+# galaxy.yml
+- name: nerdmeeting.cloudflare-tunnel
+```
+
+```bash
+trellis galaxy install
+```
+
+Add it to the `roles:` list of `dev.yml` and/or `server.yml`:
+
+```yaml
+- { role: nerdmeeting.cloudflare-tunnel, tags: [cloudflare-tunnel] }
+```
+
+Per environment, set the non-secret variables in `group_vars/<env>/main.yml`:
+
+```yaml
+cloudflare_tunnel_uuid: "<the tunnel UUID from step 2>"
+cloudflare_tunnel_secret: "{{ vault_cloudflare_tunnel_secret }}"
+cloudflare_tunnel_ingress:
+  - path: /.well-known/acme-challenge/.*   # keep only if you stay on Let's Encrypt (step 4)
+    service: http://localhost:80
+  - service: https://localhost:443
+    originRequest:
+      noTLSVerify: true
+```
+
+…and the secret in Vault (`ansible-vault edit group_vars/<env>/vault.yml`), copying the
+values from `~/.cloudflared/<UUID>.json`:
+
+```yaml
+vault_cloudflare_tunnel_secret:
+  AccountTag: "<from the JSON>"
+  TunnelID: "<from the JSON>"
+  TunnelSecret: "<from the JSON>"
+```
+
+### 4. Choose the origin SSL approach (Trellis `ssl.provider`)
+
+Behind the tunnel there are three encrypted hops, and visitors only ever see the first:
+browser ↔ Cloudflare edge uses the zone's Universal SSL certificate; edge ↔ your server
+rides the tunnel's own credential-authenticated encrypted connection; and cloudflared ↔
+nginx on localhost is covered by whatever certificate Trellis provisions. Your origin
+certificate's only job is that last loopback hop, so all three Trellis providers work:
+
+- **`self-signed`** — simplest behind a tunnel: free, no renewals, and nothing is
+  published to public Certificate Transparency logs. Works with the role's default
+  catch-all (`noTLSVerify: true`).
+- **`manual` + a free [Cloudflare Origin CA certificate](https://developers.cloudflare.com/ssl/origin-configuration/origin-ca/)**
+  — up to 15-year validity; verify strictly by replacing `noTLSVerify` with
+  `originRequest.caPool` pointing at the Origin CA root.
+- **Keep `letsencrypt`** — works through the tunnel via the acme-challenge ingress rule
+  in step 3, but renewals then depend on the tunnel being up, and a WordPress
+  Multisite's certificate lists every mapped domain together in public CT logs.
+
+> **Do not enable** Trellis's `ssl.client_cert_url` (Cloudflare Authenticated Origin
+> Pulls): cloudflared cannot present the client certificate, so nginx would reject all
+> tunnel traffic.
+
 ## Testing
 
 ### Quick syntax check (no containers)
