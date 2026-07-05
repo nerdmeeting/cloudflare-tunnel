@@ -92,6 +92,35 @@ Use it (UUID and secret supplied from Ansible Vault):
         cloudflare_tunnel_secret: "{{ vault_cloudflare_tunnel_secret }}"
 ```
 
+## End-to-end setup: host your sites through the free tunnel
+
+From zero to a site served through the tunnel — each step links to the official docs it
+came from.
+
+### 1. Create a free Cloudflare account and add your domain(s)
+
+1. [Sign up for Cloudflare](https://dash.cloudflare.com/sign-up) on the **Free** plan (no
+   payment method required).
+2. Add each domain as its own zone: **Add a domain** → enter the domain → choose the
+   **Free** plan.
+3. At your domain registrar, replace the domain's nameservers with the two Cloudflare
+   assigns to that zone, then wait for the zone to show **Active** (minutes to a few
+   hours).
+4. Repeat for every domain you plan to serve.
+
+**Privacy note:** each zone gets its own unshared
+[Universal SSL](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/)
+edge certificate covering only that domain (apex + first-level subdomains) — visitors'
+browsers never see your other domains listed together on a certificate.
+
+**Registrars:** any registrar works. Low-cost options with WHOIS privacy included:
+[Porkbun](https://porkbun.com),
+[Cloudflare Registrar](https://www.cloudflare.com/products/registrar/) (at-cost pricing;
+domains must use Cloudflare nameservers — which this setup uses anyway),
+[Namecheap](https://www.namecheap.com), and
+[Squarespace Domains](https://domains.squarespace.com) (fine if your domains already live
+there, but the others are cheaper).
+
 ## Testing
 
 ### Quick syntax check (no containers)
