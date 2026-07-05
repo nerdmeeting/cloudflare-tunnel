@@ -121,6 +121,34 @@ domains must use Cloudflare nameservers — which this setup uses anyway),
 [Squarespace Domains](https://domains.squarespace.com) (fine if your domains already live
 there, but the others are cheaper).
 
+### 2. Install cloudflared locally and create a tunnel (one per environment)
+
+On your control node (the machine you run Ansible from):
+
+```bash
+brew install cloudflared     # macOS; other platforms: see Cloudflare's downloads page
+cloudflared tunnel login     # opens a browser to authorize cloudflared for your account
+cloudflared tunnel create my-site-production
+```
+
+`tunnel create` prints the new tunnel's **UUID** and writes its credentials to
+`~/.cloudflared/<UUID>.json` — a mapping of `AccountTag`, `TunnelID`, and `TunnelSecret`.
+**That file is the tunnel's secret.** Never commit it anywhere; it goes into Ansible
+Vault in the next step.
+
+**One tunnel per environment.** Connectors that share a tunnel's credentials
+load-balance with each other, so reusing one tunnel across development, staging, and
+production would silently split public traffic between machines. Create separate
+tunnels (for example `my-site-dev`, `my-site-staging`, `my-site-production`).
+
+Route DNS for each site host through its environment's tunnel with a **proxied CNAME**
+to `<UUID>.cfargotunnel.com` — in the dashboard (zone → **DNS** → Add record, proxy
+status **Proxied**) or from the CLI:
+
+```bash
+cloudflared tunnel route dns my-site-production example.com
+```
+
 ## Testing
 
 ### Quick syntax check (no containers)
