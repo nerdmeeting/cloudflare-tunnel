@@ -247,15 +247,29 @@ provision run reports `changed=0`. Full site browsing through the tunnel is a
 staging/production concern — dev's `.test` hostnames exist only in your local
 `/etc/hosts`.
 
-### 6. Go live
+### 6. Provision production and verify the tunnel (no DNS changes yet)
+
+Create the production tunnel (step 2) and wire `group_vars/production` (step 3), then
+(staging first, if you use one):
 
 ```bash
-trellis provision --tags cloudflare-tunnel staging      # then production
+trellis provision --tags cloudflare-tunnel production
 ```
 
-With each environment's proxied CNAMEs in place, visit your site: it loads through
-Cloudflare's edge, and the certificate your browser shows is the zone's Cloudflare
-edge certificate.
+With no DNS records pointing at the tunnel, **this changes nothing about how your
+sites are currently served** — it installs cloudflared alongside your existing hosting
+and connects the tunnel. Verify it shows **Healthy** in the dashboard exactly as in
+step 5.
+
+### 7. Cut over DNS, one domain at a time
+
+For each domain, replace its existing DNS records with the **proxied CNAME** to
+`<production-UUID>.cfargotunnel.com` (step 2). Proxied records take effect at
+Cloudflare's edge near-instantly — and revert just as fast if anything looks wrong.
+Start with your lowest-stakes domain, confirm the site loads with the zone's
+Cloudflare edge certificate, then migrate the rest. Once every domain rides the
+tunnel, close the old inbound firewall ports / router forwards — the server no longer
+needs them.
 
 ### Caveats
 
