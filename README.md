@@ -344,7 +344,19 @@ root-only (`0700`), so list it and clear it from a root shell (`sudo -i`), not w
   detection-only. Make sure nginx takes the real visitor IP from Cloudflare's
   `CF-Connecting-IP` header (real_ip) so logs stay meaningful, and keep fail2ban's
   default `ignoreip 127.0.0.1/8` so it never bans localhost and severs the tunnel
-  path. To actually block offenders, ban at the edge instead: fail2ban's `cloudflare`
+  path. The wiring is three directives in server context (for Trellis, a
+  `trellis/nginx-includes/all/*.conf.j2` file) — note you trust **loopback**, where
+  cloudflared connects from, not Cloudflare's published IP ranges as in direct-proxy
+  setups, so direct requests are unaffected:
+
+  ```nginx
+  set_real_ip_from 127.0.0.1;
+  set_real_ip_from ::1;
+  real_ip_header CF-Connecting-IP;
+  ```
+
+  When checking the result, read `$remote_addr` (the rewritten visitor IP) —
+  `$realip_remote_addr` intentionally keeps reporting the original loopback peer. To actually block offenders, ban at the edge instead: fail2ban's `cloudflare`
   action (Cloudflare API) or Cloudflare's native WAF / rate limiting. SSH jails are
   unaffected — SSH does not ride the tunnel.
 
