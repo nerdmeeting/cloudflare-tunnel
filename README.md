@@ -99,9 +99,9 @@ Use it (UUID and secret supplied from Ansible Vault):
 From zero to a site served through the tunnel — each step links to the official docs it
 came from. The only requirement is Trellis, which provisions the server the role runs
 on — Bedrock WordPress (single site or Multisite) and anything else that server hosts
-ride the same tunnel. The steps were validated against a real project (a
-WordPress Multisite), managed from a **macOS** control machine with Trellis's Lima VM
-for development. Steps 1–2 (Cloudflare account, domains, tunnel) apply to any origin;
+ride the same tunnel. The steps were validated end-to-end against a real production
+Trellis project (a WordPress Multisite), and assume a **macOS** control machine with
+Trellis's Lima VM for development. Steps 1–2 (Cloudflare account, domains, tunnel) apply to any origin;
 steps 3–7 are the Trellis wiring, and translate readily to any Ansible-managed nginx
 server.
 
