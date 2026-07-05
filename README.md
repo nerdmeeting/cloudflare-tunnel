@@ -210,12 +210,20 @@ Per environment, set the non-secret variables in `group_vars/<env>/main.yml`:
 cloudflare_tunnel_uuid: "<the tunnel UUID from step 2>"
 cloudflare_tunnel_secret: "{{ vault_cloudflare_tunnel_secret }}"
 cloudflare_tunnel_ingress:
-  - path: /.well-known/acme-challenge/.*   # keep only if you stay on Let's Encrypt (step 4)
-    service: http://localhost:80
   - service: https://localhost:443
     originRequest:
       noTLSVerify: true
       originServerName: example.com   # a hostname nginx serves — see below
+```
+
+Only if you keep Let's Encrypt at the origin (step 4 — discouraged behind the tunnel:
+renewals become tunnel-dependent, and a multi-domain certificate publicly links your
+domains in Certificate Transparency logs), add its challenge rule **above** the
+catch-all:
+
+```yaml
+  - path: /.well-known/acme-challenge/.*
+    service: http://localhost:80
 ```
 
 `originServerName` matters more than it looks: cloudflared presents the ingress
