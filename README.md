@@ -285,6 +285,15 @@ needs them.
   enabled — Trellis 301-redirects all non-ACME HTTP to HTTPS, so requests would bounce.
 - Authenticated Origin Pulls are incompatible with the tunnel — see the warning in
   step 4.
+- **fail2ban changes meaning behind the tunnel.** Web connections reach nginx from
+  cloudflared on localhost, so fail2ban's firewall bans cannot block web attackers —
+  their packets never hit your server's IP directly, and nginx jails become
+  detection-only. Make sure nginx takes the real visitor IP from Cloudflare's
+  `CF-Connecting-IP` header (real_ip) so logs stay meaningful, and keep fail2ban's
+  default `ignoreip 127.0.0.1/8` so it never bans localhost and severs the tunnel
+  path. To actually block offenders, ban at the edge instead: fail2ban's `cloudflare`
+  action (Cloudflare API) or Cloudflare's native WAF / rate limiting. SSH jails are
+  unaffected — SSH does not ride the tunnel.
 
 ## Testing
 
