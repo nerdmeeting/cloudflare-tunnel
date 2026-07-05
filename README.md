@@ -128,7 +128,7 @@ On your control node (the machine you run Ansible from):
 ```bash
 brew install cloudflared     # macOS; other platforms: see Cloudflare's downloads page
 cloudflared tunnel login     # opens a browser to authorize cloudflared for your account
-cloudflared tunnel create my-site-production
+cloudflared tunnel create my-site-development
 ```
 
 `tunnel login` opens the Cloudflare dashboard listing **every domain on your account** —
@@ -148,13 +148,15 @@ Vault in the next step.
 **One tunnel per environment.** Connectors that share a tunnel's credentials
 load-balance with each other, so reusing one tunnel across development, staging, and
 production would silently split public traffic between machines. Create separate
-tunnels (for example `my-site-dev`, `my-site-staging`, `my-site-production`).
+tunnels (for example `my-site-development`, `my-site-staging`, `my-site-production`).
 
-**Naming:** name tunnels after your **project and environment**, not after domains —
-the tunnel belongs to the server it runs on, and a single tunnel serves every domain
-hosted there. The name is an account-private label (only the tunnel's UUID appears in
-public DNS). The dev tunnel is the first one you actually need: the smoke test in
-step 5 comes before go-live in step 6.
+**Naming:** name tunnels after your **project and environment** — using your Trellis
+environment names verbatim (`development`, `staging`, `production`, the same names as
+your `group_vars/<environment>` directories) — not after domains: the tunnel belongs
+to the server it runs on, and a single tunnel serves every domain hosted there. The
+name is an account-private label (only the tunnel's UUID appears in public DNS). The
+development tunnel is the first one you actually need: the smoke test in step 5 comes
+before go-live in step 6.
 
 Route DNS for each site host through its environment's tunnel with a **proxied CNAME**
 to `<UUID>.cfargotunnel.com` — in the dashboard (zone → **DNS** → Add record, proxy
@@ -230,7 +232,8 @@ certificate's only job is that last loopback hop, so all three Trellis providers
 
 ### 5. Smoke-test on the Lima development VM
 
-Use a dedicated dev tunnel in `group_vars/development`, then:
+Use the dedicated development tunnel (created in step 2) in `group_vars/development`,
+then:
 
 ```bash
 trellis vm start
