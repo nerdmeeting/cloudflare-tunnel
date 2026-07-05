@@ -282,6 +282,15 @@ Cloudflare edge certificate, then migrate the rest. Once every domain rides the
 tunnel, close the old inbound firewall ports / router forwards — the server no longer
 needs them.
 
+Migrating an existing Trellis setup that already serves with Let's Encrypt? If you
+chose a different provider in step 4, make that switch and re-provision **before**
+cutting over the first domain, so every domain goes live on the tunnel already
+running its final origin configuration. And remove
+`/etc/cron.d/letsencrypt-certificate-renewal` from the server as part of the switch:
+Trellis's letsencrypt role stops running once no site uses the provider, but the
+renewal cron it installed survives — and keeps renewing (for a Multisite, keeps
+re-publishing the full domain list to Certificate Transparency logs).
+
 ### Caveats
 
 - If you keep Let's Encrypt at the origin, renewals travel through the tunnel — leave
