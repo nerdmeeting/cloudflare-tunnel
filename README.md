@@ -131,6 +131,15 @@ cloudflared tunnel login     # opens a browser to authorize cloudflared for your
 cloudflared tunnel create my-site-production
 ```
 
+`tunnel login` opens the Cloudflare dashboard listing **every domain on your account** —
+select **any one** of them and click Authorize. One click authorizes your whole account
+(you do not repeat this per domain): Cloudflare writes an account certificate to
+`~/.cloudflared/cert.pem`, which is what lets `cloudflared` create, list, route, and
+delete tunnels. The domain you picked only matters for the optional
+`cloudflared tunnel route dns` shortcut below — dashboard CNAMEs work for every domain
+regardless, and if the shortcut errors on a different zone, add the record in the
+dashboard or re-run `cloudflared tunnel login` and select that zone.
+
 `tunnel create` prints the new tunnel's **UUID** and writes its credentials to
 `~/.cloudflared/<UUID>.json` — a mapping of `AccountTag`, `TunnelID`, and `TunnelSecret`.
 **That file is the tunnel's secret.** Never commit it anywhere; it goes into Ansible
