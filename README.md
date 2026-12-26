@@ -359,10 +359,10 @@ One leftover to clear by hand: once **no site** on the server uses Let's Encrypt
 remove `/etc/cron.d/letsencrypt-certificate-renewal` if it is there. Trellis 1.34 and
 earlier renewed certificates from that cron job, and switching providers does not
 remove it. Trellis 1.35 renews from nginx itself, but deletes the old cron job only
-while at least one site still uses Let's Encrypt. A surviving job keeps *attempting*
-renewal three times a month. The attempts normally just fail once nginx stops serving
-the ACME challenge path — but any attempt that still succeeds (for example if you kept
-the ACME ingress rule from step 3) re-publishes a Multisite's full domain list to
+while at least one site still uses Let's Encrypt. A surviving job keeps checking for
+renewals three times a month. On Trellis 1.34 and earlier those renewals can keep
+succeeding through the tunnel, because nginx serves the ACME challenge path whatever
+the SSL provider — and each success re-publishes a Multisite's full domain list to
 Certificate Transparency logs.
 
 One more leftover to clear when switching **to `self-signed`**: any files under
