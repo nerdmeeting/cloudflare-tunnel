@@ -333,14 +333,20 @@ itself is live at the edge.
 Migrating an existing Trellis setup that already serves with Let's Encrypt? If you
 chose a different provider in step 4, make that switch and re-provision **before**
 cutting over the first domain, so every domain goes live on the tunnel already
-running its final origin configuration. And remove
-`/etc/cron.d/letsencrypt-certificate-renewal` from the server as part of the switch:
-Trellis's letsencrypt role stops running once no site uses the provider, but Ansible
-never removes what it merely stops managing, so the renewal cron survives and keeps
-*attempting* renewal three times a month. The attempts normally just fail once nginx
-stops serving the ACME challenge path — but any attempt that still succeeds (for
-example if you kept the ACME ingress rule from step 3) re-publishes a Multisite's
-full domain list to Certificate Transparency logs.
+running its final origin configuration. Run a full `trellis provision <environment>`
+for this: since [Trellis 1.35](https://github.com/roots/trellis/releases/tag/v1.35.0),
+provisioning with only `--tags wordpress` or `--tags nginx` after an SSL change can
+leave the nginx config invalid.
+
+One leftover to clear by hand: once **no site** on the server uses Let's Encrypt,
+remove `/etc/cron.d/letsencrypt-certificate-renewal` if it is there. Trellis 1.34 and
+earlier renewed certificates from that cron job, and switching providers does not
+remove it. Trellis 1.35 renews from nginx itself, but deletes the old cron job only
+while at least one site still uses Let's Encrypt. A surviving job keeps *attempting*
+renewal three times a month. The attempts normally just fail once nginx stops serving
+the ACME challenge path — but any attempt that still succeeds (for example if you kept
+the ACME ingress rule from step 3) re-publishes a Multisite's full domain list to
+Certificate Transparency logs.
 
 One more leftover to clear when switching **to `self-signed`**: any files under
 `/etc/nginx/ssl` whose names start with the site key (a previous `manual`-provider
