@@ -111,10 +111,16 @@ server.
    payment method required).
 2. Add each domain as its own zone: **Add a domain** → enter the domain → choose the
    **Free** plan.
-3. At your domain registrar, replace the domain's nameservers with the two Cloudflare
+3. If the domain uses DNSSEC,
+   [turn it off at your registrar](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/#33-turn-off-dnssec)
+   **before** changing nameservers, then wait a day for the old setting to expire from
+   caches. Switching while it is still on can make the whole domain unreachable, mail
+   included. `dig +short DS example.com` prints nothing once it is off; you can turn
+   DNSSEC back on through Cloudflare after the zone is **Active**.
+4. At your domain registrar, replace the domain's nameservers with the two Cloudflare
    assigns to that zone, then wait for the zone to show **Active** (minutes to a few
    hours).
-4. Repeat for every domain you plan to serve.
+5. Repeat for every domain you plan to serve.
 
 **Condensed on purpose:** Cloudflare's own
 [Add a site](https://developers.cloudflare.com/fundamentals/manage-domains/add-site/)
