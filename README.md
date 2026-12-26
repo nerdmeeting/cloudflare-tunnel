@@ -289,7 +289,7 @@ trellis provision --tags cloudflare-tunnel development
 ```
 
 Verify with zero public exposure (no DNS records needed): the tunnel shows
-**connected** in the Cloudflare dashboard (Networks → Tunnels), `trellis vm shell`
+**Healthy** in the Cloudflare dashboard (Networking → Tunnels), `trellis vm shell`
 followed by `systemctl status cloudflared` shows the service active, and a second
 provision run reports `changed=0`. Full site browsing through the tunnel is a
 staging/production concern — dev's `.test` hostnames exist only in your local
