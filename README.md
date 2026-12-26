@@ -279,6 +279,9 @@ certificate's only job is that last loopback hop, so all three Trellis providers
   in step 3, but renewals then depend on the tunnel being up, and a WordPress
   Multisite's certificate lists every mapped domain together in public CT logs.
 
+If this server already serves sites with Let's Encrypt, decide here but do not change
+`ssl.provider` yet — step 7 covers when to switch.
+
 > **Do not enable** Trellis's `ssl.client_cert_url` (Cloudflare Authenticated Origin
 > Pulls): cloudflared cannot present the client certificate, so nginx would reject all
 > tunnel traffic.
@@ -323,8 +326,9 @@ For each domain, replace its existing DNS records with the **proxied CNAME** to
 Cloudflare's edge near-instantly — and revert just as fast if anything looks wrong.
 Start with your lowest-stakes domain, confirm the site loads with the zone's
 Cloudflare edge certificate, then migrate the rest. Once every domain rides the
-tunnel, close the old inbound firewall ports / router forwards — the server no longer
-needs them.
+tunnel and the old DNS records have expired from caches (wait out their TTL; a day is
+usually enough), close the old inbound firewall ports / router forwards — the server no
+longer needs them.
 
 Verify from outside your own network. If you have ever pointed `/etc/hosts` at your
 server for these domains (a common Trellis habit), your browser and `curl` will hit
@@ -336,12 +340,20 @@ origin returns a Cloudflare error (522/523) — a fine baseline confirming the z
 itself is live at the edge.
 
 Migrating an existing Trellis setup that already serves with Let's Encrypt? If you
-chose a different provider in step 4, make that switch and re-provision **before**
-cutting over the first domain, so every domain goes live on the tunnel already
-running its final origin configuration. Run a full `trellis provision <environment>`
-for this: since [Trellis 1.35](https://github.com/roots/trellis/releases/tag/v1.35.0),
-provisioning with only `--tags wordpress` or `--tags nginx` after an SSL change can
-leave the nginx config invalid.
+chose a different provider in step 4, change it **last**:
+
+1. **Cut the domains over with `ssl.provider: letsencrypt` still in place.** Until a
+   domain's old DNS record expires from caches, some visitors still connect straight to
+   your server, and a self-signed or Origin CA certificate would show them a browser
+   warning. Returning visitors could not even click past it, because Trellis sends an
+   HSTS header with Let's Encrypt. The step 3 ingress rule works with either
+   certificate, so it needs no change here, and a renewal that falls due during the
+   migration goes through it too.
+2. **Switch the provider once every domain is on the tunnel** and the old records have
+   expired. Run a full `trellis provision <environment>` for this: since
+   [Trellis 1.35](https://github.com/roots/trellis/releases/tag/v1.35.0), provisioning
+   with only `--tags wordpress` or `--tags nginx` after an SSL change can leave the
+   nginx config invalid.
 
 One leftover to clear by hand: once **no site** on the server uses Let's Encrypt,
 remove `/etc/cron.d/letsencrypt-certificate-renewal` if it is there. Trellis 1.34 and
