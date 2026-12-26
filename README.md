@@ -176,8 +176,13 @@ name is an account-private label (only the tunnel's UUID appears in public DNS).
 development tunnel is the first one you actually need: the smoke test in step 5 comes
 before go-live in step 7.
 
-Route DNS for each site host through its environment's tunnel with a **proxied CNAME**
-to `<UUID>.cfargotunnel.com` — in the dashboard (zone → **DNS** → Add record, proxy
+**Do not create DNS records for a live domain yet.** The production tunnel is not
+running until step 6, so a domain pointed at it now would go down with Cloudflare
+error 1033. You create these records at the cut-over in step 7; they are described here
+because they use the UUID you just created.
+
+At the cut-over, each site host gets a **proxied CNAME** to `<UUID>.cfargotunnel.com`,
+using its environment's tunnel — in the dashboard (zone → **DNS** → Add record, proxy
 status **Proxied**) or from the CLI:
 
 ```bash
