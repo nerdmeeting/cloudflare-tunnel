@@ -36,6 +36,12 @@ cloudflare_tunnel_apt_repo: "deb [signed-by={{ cloudflare_tunnel_apt_keyring }}]
 # must be a catch-all (no hostname/path). The default routes Let's Encrypt
 # HTTP-01 challenges to the local HTTP server, then sends everything else to the
 # local HTTPS server.
+# NOTE: cloudflared presents the service hostname ("localhost") as the TLS SNI.
+# If the origin's default TLS server rejects handshakes for unknown names (nginx
+# ssl_reject_handshake — Trellis's stock setup does), every request fails with
+# "remote error: tls: unrecognized name" in the cloudflared journal. Add
+# originRequest.originServerName: <a hostname the origin serves> to the
+# catch-all; the per-request Host header still routes each domain normally.
 cloudflare_tunnel_ingress:
   - path: /.well-known/acme-challenge/.*
     service: http://localhost:80
