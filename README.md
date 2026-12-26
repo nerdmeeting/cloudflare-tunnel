@@ -350,9 +350,10 @@ server for these domains (a common Trellis habit), your browser and `curl` will 
 the server directly and happily show a working site while proving nothing about the
 tunnel — comment those lines out first, or test from another device on cellular.
 `curl -sI https://example.com` should return the site with the zone's Cloudflare
-edge certificate. Before the cut-over, a proxied record aimed at an unreachable
-origin returns a Cloudflare error (522/523) — a fine baseline confirming the zone
-itself is live at the edge.
+edge certificate. On a domain with no live site, a proxied record aimed at an
+unreachable origin returns a Cloudflare error (522/523) before the cut-over — a fine
+baseline confirming the zone itself is live at the edge. On a live site, the same error
+means visitors cannot reach it, so fix it right away.
 
 Migrating an existing Trellis setup that already serves with Let's Encrypt? If you
 chose a different provider in step 4, change it **last**:
