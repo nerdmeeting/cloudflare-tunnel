@@ -335,10 +335,10 @@ step 5.
 ### 7. Cut over DNS, one domain at a time
 
 For each domain, first confirm that the zone's edge certificate is **Active** (SSL/TLS →
-**Edge Certificates**), then replace its existing DNS records with the **proxied CNAME**
-to `<production-UUID>.cfargotunnel.com` (step 2). Visitors move over as their cached copy
-of the old record expires — about five minutes at Cloudflare's **Auto** TTL — and
-reverting takes about as long if anything looks wrong.
+**Edge Certificates**), then replace its existing web A/CNAME records with the **proxied
+CNAME** to `<production-UUID>.cfargotunnel.com` (step 2). Visitors move over as their
+cached copy of the old record expires — about five minutes at Cloudflare's **Auto** TTL —
+and reverting takes about as long if anything looks wrong.
 Start with your lowest-stakes domain, confirm the site loads with the zone's
 Cloudflare edge certificate, then migrate the rest. Once every domain rides the
 tunnel and the old DNS records have expired from caches (wait out their TTL; a day is
