@@ -134,6 +134,11 @@ use them from the moment the nameservers change until the cut-over in step 7, so
 one takes the site down. Only a domain with no live site can leave its web records until
 step 7 — and even then, any mail or other services run on these records from day one.
 
+**Set a live site's web records to DNS only (gray cloud) before the switch, and leave
+them that way until step 7.** Cloudflare turns proxying on by default when you add a
+domain, and a proxied record can show visitors certificate errors until the zone's edge
+certificate is issued, which can take up to 24 hours.
+
 **Privacy note:** each zone gets its own unshared
 [Universal SSL](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/)
 edge certificate covering only that domain (apex + first-level subdomains) — visitors'
@@ -329,9 +334,11 @@ step 5.
 
 ### 7. Cut over DNS, one domain at a time
 
-For each domain, replace its existing DNS records with the **proxied CNAME** to
-`<production-UUID>.cfargotunnel.com` (step 2). Proxied records take effect at
-Cloudflare's edge near-instantly — and revert just as fast if anything looks wrong.
+For each domain, first confirm that the zone's edge certificate is **Active** (SSL/TLS →
+**Edge Certificates**), then replace its existing DNS records with the **proxied CNAME**
+to `<production-UUID>.cfargotunnel.com` (step 2). Visitors move over as their cached copy
+of the old record expires — about five minutes at Cloudflare's **Auto** TTL — and
+reverting takes about as long if anything looks wrong.
 Start with your lowest-stakes domain, confirm the site loads with the zone's
 Cloudflare edge certificate, then migrate the rest. Once every domain rides the
 tunnel and the old DNS records have expired from caches (wait out their TTL; a day is
