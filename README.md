@@ -264,8 +264,9 @@ nginx on localhost is covered by whatever certificate Trellis provisions. Your o
 certificate's only job is that last loopback hop, so all three Trellis providers work:
 
 - **`self-signed`** — simplest behind a tunnel: free, no renewals, and nothing is
-  published to public Certificate Transparency logs. Works with the role's default
-  catch-all (`noTLSVerify: true`).
+  published to public Certificate Transparency logs. Use the catch-all from step 3
+  (`noTLSVerify: true` plus `originServerName`): the role's default catch-all does not
+  set `originServerName`, so on its own it does not work with Trellis.
 - **`manual` + a free [Cloudflare Origin CA certificate](https://developers.cloudflare.com/ssl/origin-configuration/origin-ca/)**
   — up to 15-year validity; verify strictly by replacing `noTLSVerify` with
   `originRequest.caPool` pointing at the Origin CA root.
