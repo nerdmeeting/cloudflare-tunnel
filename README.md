@@ -174,7 +174,7 @@ your `group_vars/<environment>` directories) — not after domains: the tunnel b
 to the server it runs on, and a single tunnel serves every domain hosted there. The
 name is an account-private label (only the tunnel's UUID appears in public DNS). The
 development tunnel is the first one you actually need: the smoke test in step 5 comes
-before go-live in step 6.
+before go-live in step 7.
 
 Route DNS for each site host through its environment's tunnel with a **proxied CNAME**
 to `<UUID>.cfargotunnel.com` — in the dashboard (zone → **DNS** → Add record, proxy
