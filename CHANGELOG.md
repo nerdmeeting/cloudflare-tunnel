@@ -9,7 +9,7 @@ versions are derived from bare semver git tags (`X.Y.Z`); Galaxy also strips a l
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-06-29
+## [1.0.0] - 2026-12-25
 
 ### Added
 
